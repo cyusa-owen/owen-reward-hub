@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OWEN Reward Hub — Production-ready Frontend</title>
+  <!--
+    IMPORTANT:
+    - This is a production-ready FRONTEND scaffold (HTML/CSS/JS) built to match your requested design:
+      purple + dark-yellow theme, top-right 3-dots menu, signup/login flow, dashboard with balance, sections (TikTok, YouTube, Trivia), Spin&Win, Deposit/Withdraw, Ads Earning, and OWEAI chat on the right.
+
+    - THIS FILE IS STILL A FRONTEND. To make it fully "not demo" (real payments, real withdrawals, secure balances, anti-cheat)
+      you'll need a backend server + database + MTN MoMo integration + AI service for OWEAI.
+
+    - Where to connect backend: search for comments like "// TODO: BACKEND" inside the JS. Those are the integration points.
+
+    - To publish on the internet using GitHub Pages: push this file to a GitHub repo and enable Pages. See the README section near the bottom of this file for quick steps.
+  -->
+  <style>
+    :root{
+      --purple:#5b2f8d; /* main purple */
+      --yellow:#f0b400; /* dark yellow */
+      --bg:#faf7ff;
+      --card:#fff;
+      --muted:#6b7280;
+      --glass: rgba(91,47,141,0.06);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#0f172a}
+    header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:linear-gradient(90deg,var(--purple),#7b3fb3);color:white}
+    header .brand{display:flex;align-items:center;gap:12px}
+    header h1{margin:0;font-size:18px}
+    .container{max-width:1100px;margin:20px auto;padding:12px}
+
+    /* layout */
+    .grid{display:grid;grid-template-columns:280px 1fr;gap:16px}
+    @media(max-width:880px){.grid{grid-template-columns:1fr}}
+
+    /* sidebar / quick */
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 20px rgba(15,23,42,0.06)}
+    .balance{font-weight:800;font-size:36px;color:var(--purple)}
+    .small{color:var(--muted);font-size:13px}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    .btn-primary{background:var(--purple);color:white}
+    .btn-ghost{background:transparent;border:2px solid var(--purple);color:var(--purple)}
+    .muted{color:var(--muted)}
+
+    /* 3-dots menu */
+    .top-actions{position:relative}
+    .dots{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;border:none;color:white;font-weight:800;cursor:pointer}
+    .menu{position:absolute;right:0;top:46px;background:var(--card);min-width:220px;border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,0.12);padding:8px;display:none;z-index:80}
+    .menu a{display:block;padding:8px;border-radius:8px;color:#0f172a;text-decoration:none}
+    .menu a:hover{background:#f7f7fb}
+
+    /* main area */
+    .main-hero{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .sections{margin-top:12px;display:grid;grid-template-columns:1fr 360px;gap:12px}
+    @media(max-width:1100px){.sections{grid-template-columns:1fr}}
+
+    /* content cards */
+    .list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+    .video-card{padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#fff);border:1px solid rgba(91,47,141,0.05)}
+    .video-card h4{margin:6px 0}
+
+    /* spin & win */
+    .spin-wheel{display:flex;align-items:center;gap:12px}
+    .wheel{width:160px;height:160px;border-radius:50%;background:conic-gradient(var(--yellow),#f6d86a, #f3b000, var(--purple));display:flex;align-items:center;justify-content:center;font-weight:800;color:white}
+
+    /* chat (right side) */
+    .chat-box{height:360px;display:flex;flex-direction:column}
+    .chat-history{flex:1;padding:10px;background:linear-gradient(180deg,#fff,#fbfbff);border-radius:10px;overflow:auto;border:1px solid rgba(91,47,141,0.05)}
+    .chat-input{display:flex;gap:8px;margin-top:8px}
+    .chat-input input{flex:1;padding:10px;border-radius:8px;border:1px solid #e6e7ea}
+
+    /* footer small */
+    footer{margin-top:16px;text-align:center;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div style="width:42px;height:42px;border-radius:10px;background:var(--yellow);display:flex;align-items:center;justify-content:center;color:var(--purple);font-weight:900">OW</div><h1>OWEN Reward Hub</h1></div>
+    <div class="top-actions">
+      <button class="dots" id="dotsBtn">⋯</button>
+      <div class="menu" id="menu">
+        <a href="#" data-target="tiktok" class="menu-link">TikTok Earning</a>
+        <a href="#" data-target="youtube" class="menu-link">YouTube Earning</a>
+        <a href="#" data-target="trivia" class="menu-link">Trivia</a>
+        <hr />
+        <a href="#" data-target="deposit" class="menu-link">Deposit</a>
+        <a href="#" data-target="withdraw" class="menu-link">Withdraw</a>
+        <a href="#" data-target="ads" class="menu-link">Ads Earning</a>
+        <a href="#" data-target="spin" class="menu-link">Spin & Win</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Landing CTA: signup/login if new -->
+    <div class="card" style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div>
+        <h2 style="margin:0">Welcome to OWEN Reward Hub</h2>
+        <div class="muted">Sign up to start earning. Real payments (MTN MoMo) supported via backend integration.</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button id="signupBtnTop" class="btn btn-primary">Sign Up</button>
+        <button id="loginBtnTop" class="btn btn-ghost">Login</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: Dashboard summary -->
+      <div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div class="small">Wallet balance</div>
+              <div id="balanceDisplay" class="balance">0 RWF</div>
+              <div class="small" id="walletStatus">Not a member</div>
+            </div>
+            <div style="text-align:right">
+              <button id="joinBtn" class="btn btn-primary">Join (2000 RWF)</button>
+              <div style="height:8px"></div>
+              <button id="withdrawBtn" class="btn btn-ghost">Withdraw</button>
+            </div>
+          </div>
+          <hr style="margin:12px 0">
+          <div class="small">Quick Links</div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn" onclick="goto('tiktok')" style="border:1px dashed var(--purple);">TikTok</button>
+            <button class="btn" onclick="goto('youtube')" style="border:1px dashed var(--purple);">YouTube</button>
+            <button class="btn" onclick="goto('trivia')" style="border:1px dashed var(--purple);">Trivia</button>
+            <button class="btn" onclick="goto('spin')" style="border:1px dashed var(--purple);">Spin & Win</button>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="card">
+          <div class="small">Rules & Notes</div>
+          <ul>
+            <li>Join by paying 2000 RWF. Welcome bonus: 500 RWF (applied after successful payment).</li>
+            <li>Each watched video (TikTok/YouTube) rewards <strong>55 RWF</strong> — server-side validation needed.</li>
+            <li>Trivia: 5-question quizzes. Correct answers reward money (configured by backend).</li>
+            <li>Spin&Win requires a spin fee (configured). Prizes: 5000, 2000, 1000, 500, 0 RWF as requested.</li>
+            <li>Withdrawals use MTN MoMo integration — backend required for real payouts.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- RIGHT: Main interactive area + chat -->
+      <div>
+        <div class="card main-hero">
+          <div>
+            <div style="font-weight:800;font-size:16px">Dashboard</div>
+            <div class="small">Start by signing up if you are new. Returning users should log in.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="small">Theme</div>
+            <div style="width:28px;height:28px;border-radius:6px;background:var(--purple)"></div>
+            <div style="width:28px;height:28px;border-radius:6px;background:var(--yellow)"></div>
+          </div>
+        </div>
+
+        <!-- Sections container: will show Tiktok/Youtube/Trivia/Spin/Deposit/Withdraw/Ads -->
+        <div id="sections" style="margin-top:12px;display:grid;gap:12px"></div>
+
+        <div class="card" style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:700">OWEAI — Chat</div>
+            <div class="small">Ask OWEAI for help</div>
+          </div>
+          <div class="chat-box" style="margin-top:8px">
+            <div id="chatHistory" class="chat-history"></div>
+            <div class="chat-input">
+              <input id="chatInput" placeholder="Ask OWEAI..." />
+              <button class="btn btn-primary" id="sendChat">Send</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer>Ready to go live — connect backend for payments & secure earnings. See README below for GitHub publishing steps.</footer>
+
+    <div style="margin-top:18px" class="card">
+      <h3 style="margin-top:0">Developer Notes & Quick Integration Points</h3>
+      <ol>
+        <li><strong>Authentication:</strong> Replace localStorage demo auth with server endpoints: /api/signup, /api/login (use JWT cookies or HTTP-only tokens).</li>
+        <li><strong>Payments:</strong> Implement server-side MTN MoMo collection for 'join' and a withdraw endpoint that calls MoMo disbursement API. Never call payment APIs from client JS.</li>
+        <li><strong>Earning validation:</strong> Server must record each video view with reliable signals (timestamps, unique view ids) and prevent replay/automation.</li>
+        <li><strong>Spin & Win:</strong> Implement server-side random draw and account balance adjustments; store game history.</li>
+        <li><strong>OWEAI:</strong> Hook chat input to an AI API (OpenAI / any LLM) on the server to avoid exposing API keys.</li>
+      </ol>
+      <pre style="background:#f8f8fb;padding:8px;border-radius:8px">// TODO: BACKEND endpoints to implement:
+POST /api/signup  {phone,email,password}
+POST /api/login   -> returns token
+POST /api/pay/join -> creates MoMo payment request
+POST /api/callback/momo -> webhook to credit user
+POST /api/watch   {videoId,userId} -> validate and credit 55 RWF
+POST /api/spin    {userId} -> charge spin fee, return prize
+POST /api/withdraw {userId,phone,amount} -> enqueue withdrawal
+POST /api/chat    {userId,msg} -> proxy to AI
+</pre>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin-top:0">Publish to GitHub Pages (quick steps)</h3>
+      <ol>
+        <li>Create a GitHub account (github.com) if you don't have one.</li>
+        <li>Create a new repository, e.g., <code>owen-reward-hub</code>.</li>
+        <li>Upload this HTML file as <code>index.html</code> (use Add file → Upload files) or push via git.</li>
+        <li>Go to repo Settings → Pages and choose branch <code>main</code> and folder <code>/ (root)</code>. Save.
+        <li>Your site will publish at <code>https://yourusername.github.io/owen-reward-hub/</code> (may take a minute).</li>
+      </ol>
+      <div class="small">Note: GitHub Pages can host the frontend. For real payments and secure behavior you must deploy a backend (Heroku/Render/Private VPS) and update API_ENDPOINT variables in the JS below.</div>
+    </div>
+
+  </div>
+
+  <script>
+    // ------------------- Simple frontend state & helpers -------------------
+    const STORAGE='owen_live_state_v1';
+    const state = JSON.parse(localStorage.getItem(STORAGE) || '{}');
+    // default shape
+    state.user = state.user || null; // {id,phone,name,token}
+    state.balance = state.balance || 0;
+
+    // UI refs
+    const menu = document.getElementById('menu');
+    const dotsBtn = document.getElementById('dotsBtn');
+    const sections = document.getElementById('sections');
+    const balanceDisplay = document.getElementById('balanceDisplay');
+    const walletStatus = document.getElementById('walletStatus');
+
+    // Show/hide menu
+    dotsBtn.addEventListener('click',e=>{ menu.style.display = menu.style.display==='block'? 'none':'block'; });
+    document.addEventListener('click',e=>{ if(!menu.contains(e.target) && e.target!==dotsBtn) menu.style.display='none'; });
+
+    // menu links
+    document.querySelectorAll('.menu-link').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); goto(a.dataset.target); menu.style.display='none'; }));
+
+    // top signup/login
+    document.getElementById('signupBtnTop').addEventListener('click', showSignup);
+    document.getElementById('loginBtnTop').addEventListener('click', showLogin);
+
+    // join button
+    document.getElementById('joinBtn').addEventListener('click', async ()=>{
+      if(!state.user){ alert('Please sign up or login first.'); showSignup(); return }
+      // TODO: Replace with real payment flow. Here we open a modal that explains integration.
+      if(confirm('Proceed to join by paying 2000 RWF? (This demo will simulate the payment and credit welcome bonus.)')){
+        // In real app: call POST /api/pay/join -> receive payment token -> redirect to MoMo/payment page
+        // After payment, backend should call webhook to credit user. For demo fallback we simulate success.
+        await simulateServerCredit(500,'Welcome bonus');
+        state.balance += 500; saveState(); render(); alert('Joined: 500 RWF credited (welcome bonus).');
+      }
+    });
+
+    // withdraw
+    document.getElementById('withdrawBtn').addEventListener('click', ()=>{
+      if(!state.user){ alert('Login first.'); showLogin(); return }
+      if(state.balance < 1500){ alert('Minimum withdraw is 1500 RWF.'); return }
+      const phone = prompt('Enter your MTN MoMo phone number:');
+      if(!phone) return;
+      // In production: POST /api/withdraw
+      alert('Withdrawal request submitted (frontend simulation). Backend must process payout via MoMo API.');
+      state.balance = 0; saveState(); render();
+    });
+
+    // chat
+    document.getElementById('sendChat').addEventListener('click', sendChat);
+    document.getElementById('chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendChat(); });
+
+    function sendChat(){ const input=document.getElementById('chatInput'); const txt = input.value.trim(); if(!txt) return; appendChat('you',txt); input.value='';
+      // In production: POST /api/chat -> reply from AI
+      setTimeout(()=>{ appendChat('oweai','(Demo) OWEAI: To withdraw, go to Withdraw. To earn: open TikTok/YouTube sections.'); },700);
+    }
+    function appendChat(who,txt){ const box=document.getElementById('chatHistory'); const el=document.createElement('div'); el.style.margin='8px 0'; if(who==='you') el.innerHTML=`<div style="text-align:right"><span style="display:inline-block;padding:8px;border-radius:10px;background:#f3f2ff">${escapeHtml(txt)}</span></div>`; else el.innerHTML=`<div style="text-align:left"><span style="display:inline-block;padding:8px;border-radius:10px;background:#fff5e6">${escapeHtml(txt)}</span></div>`; box.appendChild(el); box.scrollTop = box.scrollHeight; }
+    function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    // navigation
+    function goto(name){ renderSection(name); window.scrollTo({top:200,behavior:'smooth'}); }
+
+    // ------------------- Sections rendering -------------------
+    function renderSection(name){ sections.innerHTML='';
+      if(name==='tiktok') renderVideos('TikTok');
+      else if(name==='youtube') renderVideos('YouTube');
+      else if(name==='trivia') renderTrivia();
+      else if(name==='deposit') renderDeposit();
+      else if(name==='withdraw') renderWithdraw();
+      else if(name==='ads') renderAds();
+      else if(name==='spin') renderSpin();
+      else renderHome();
+    }
+
+    function renderHome(){ sections.innerHTML = `<div class="card"><h3>Welcome ${state.user? state.user.name:'Guest'}</h3><p class="muted">Use the 3-dots top-right or buttons to go to sections.</p></div>`; }
+
+    const sample = [
+      {id:'t1',title:'TikTok - Dance Clip'},
+      {id:'t2',title:'TikTok - Life Hack'},
+      {id:'y1',title:'YouTube - Short Explainer'},
+      {id:'y2',title:'YouTube - Quick Guide'}
+    ];
+
+    function renderVideos(provider){
+      const cards = sample.filter(s=> provider==='TikTok' ? s.id.startsWith('t') : s.id.startsWith('y'));
+      const list = document.createElement('div'); list.className='card';
+      list.innerHTML = `<h3>${provider} Earning</h3><p class="small">Click a video and press <strong>Earn 55 RWF</strong> after watching. Real validation must be server-side.</p>`;
+      const grid = document.createElement('div'); grid.className='list-grid';
+      cards.forEach(v=>{
+        const c=document.createElement('div'); c.className='video-card';
+        c.innerHTML = `<div class="small">${provider}</div><h4>${v.title}</h4><div class="small">Earn: <strong>55 RWF</strong></div><div style="margin-top:8px;display:flex;gap:8px"><button class="btn btn-primary" onclick="openVideo('${v.id}','${provider}')">Open</button><button class="btn btn-ghost" onclick="claimVideo('${v.id}')">Earn 55 RWF</button></div>`;
+        grid.appendChild(c);
+      });
+      list.appendChild(grid); sections.appendChild(list);
+    }
+
+    function openVideo(id,provider){ alert('Opening video view (in production you would embed the video).'); }
+    async function claimVideo(id){ if(!state.user){ alert('Login to earn.'); showLogin(); return }
+      // TODO: POST /api/watch {videoId} -> server validates and credits 55 RWF
+      // For frontend, we simulate an API call but warn developer to replace with real endpoint.
+      const ok = confirm('Simulate server validation and credit 55 RWF? (In production this must be validated server-side)');
+      if(!ok) return; await simulateServerCredit(55,'Video view'); state.balance +=55; saveState(); render(); alert('55 RWF credited.');
+    }
+
+    // Trivia
+    const triviaSample=[
+      {q:'Capital of Rwanda?',opts:['Kigali','Musanze','Butare'],a:'Kigali'},
+      {q:'2+2=?',opts:['3','4','5'],a:'4'},
+      {q:'Language?',opts:['Kinyarwanda','English','French'],a:'Kinyarwanda'},
+      {q:'HTML used for?',opts:['Web pages','OS','Databases'],a:'Web pages'},
+      {q:'iPhone maker?',opts:['Apple','Samsung','Nokia'],a:'Apple'}
+    ];
+    function renderTrivia(){ const card=document.createElement('div'); card.className='card'; card.innerHTML=`<h3>Trivia — 5 Questions</h3><p class="small">Answer & submit. Each correct answer will be rewarded (backend-configurable).</p>`;
+      const form=document.createElement('div'); triviaSample.forEach((q,i)=>{ const d=document.createElement('div'); d.style.margin='8px 0'; d.innerHTML=`<div><strong>Q${i+1}.</strong> ${q.q}</div>`; q.opts.forEach(opt=>{ const id='tr'+i+opt; const label=document.createElement('label'); label.style.display='block'; label.style.margin='4px 0'; label.innerHTML=`<input type="radio" name="q${i}" value="${opt}"> ${opt}`; d.appendChild(label); }); form.appendChild(d); }); const btn=document.createElement('button'); btn.className='btn btn-primary'; btn.innerText='Submit Answers'; btn.onclick = submitTrivia; form.appendChild(btn); card.appendChild(form); sections.appendChild(card); }
+    function submitTrivia(){ if(!state.user){ alert('Login first.'); showLogin(); return }
+      // collect answers and POST to server for validation -> server returns credits
+      // For frontend simulation:
+      let correct=0; for(let i=0;i<triviaSample.length;i++){ const sel=document.querySelector(`input[name=q${i}]:checked`); if(sel && sel.value===triviaSample[i].a) correct++; }
+      const reward = correct*30; if(reward>0){ state.balance += reward; saveState(); render(); alert(`You got ${correct}/5 correct and earned ${reward} RWF (simulated).`); } else alert('No correct answers.');
+    }
+
+    // Deposit (placeholder)
+    function renderDeposit(){ const c=document.createElement('div'); c.className='card'; c.innerHTML=`<h3>Deposit</h3><p class="small">To deposit, user will be redirected to MTN MoMo payment flow (backend). For now you can simulate a deposit.</p><div style="margin-top:8px"><button class="btn btn-primary" onclick="simulateDeposit()">Simulate Deposit 2000 RWF</button></div>`; sections.appendChild(c); }
+    async function simulateDeposit(){ if(!state.user){ alert('Login first'); showLogin(); return } await simulateServerCredit(2000,'Deposit'); state.balance +=2000; saveState(); render(); alert('2000 RWF deposited (simulated).'); }
+
+    // Withdraw (placeholder view)
+    function renderWithdraw(){ const c=document.createElement('div'); c.className='card'; c.innerHTML=`<h3>Withdraw</h3><p class="small">Withdrawals must be handled by backend via MTN MoMo disbursement API. You can simulate a payout here.</p><div style="margin-top:8px"><button class="btn btn-primary" onclick="simulatePayout()">Simulate Withdraw All</button></div>`; sections.appendChild(c); }
+    function simulatePayout(){ if(!state.user){ showLogin(); return } if(state.balance<1500){ alert('Minimum withdraw is 1500 RWF.'); return } alert('Simulating payout to your phone. (Backend required for real payout.)'); state.balance=0; saveState(); render(); }
+
+    // Ads Earning
+    function renderAds(){ const c=document.createElement('div'); c.className='card'; c.innerHTML=`<h3>Ads Earning</h3><p class="small">Users watch ads and earn 55 RWF per ad — backend should verify ad watch events (e.g. Google IMA callbacks).</p><div style="margin:12px"><button class="btn btn-primary" onclick="claimAd()">Watch Ad (Simulate)</button></div>`; sections.appendChild(c); }
+    function claimAd(){ if(!state.user){ showLogin(); return } if(confirm('Simulate ad watch and credit 55 RWF?')){ state.balance+=55; saveState(); render(); alert('55 RWF credited for ad watch (simulated).'); } }
+
+    // ------------------- Spin & Win -------------------
+    function renderSpin(){ const c=document.createElement('div'); c.className='card'; c.innerHTML=`<h3>Spin & Win</h3><p class="small">Spin to win prizes. Each spin costs a fee (e.g. 100 RWF). Server should perform randomized draw and return prize.</p>`;
+      const spinWrap=document.createElement('div'); spinWrap.className='spin-wheel'; spinWrap.style.marginTop='12px'; spinWrap.innerHTML=`<div class="wheel" id="wheel">SPIN</div><div style="flex:1"><div class="small">Spin fee: <strong>100 RWF</strong></div><div style="margin-top:12px"><button class="btn btn-primary" onclick="doSpin()">Pay & Spin</button></div></div>`; c.appendChild(spinWrap); sections.appendChild(c); }
+    function doSpin(){ if(!state.user){ showLogin(); return } const fee=100; if(state.balance < fee){ alert('Insufficient balance for spin.'); return }
+      if(!confirm(`Pay ${fee} RWF to spin?`)) return; // in production: POST /api/spin
+      state.balance -= fee; // charge fee first
+      // server should determine prize fairly. We simulate random prize.
+      const prizes=[5000,2000,1000,500,0]; const weights=[1,2,5,10,20]; const pick = weightedRandom(prizes,weights);
+      alert(`You won ${pick} RWF! (Simulated)`);
+      state.balance += pick; saveState(); render(); }
+    function weightedRandom(items,weights){ let total=weights.reduce((a,b)=>a+b,0); let r=Math.random()*total; for(let i=0;i<items.length;i++){ if(r<weights[i]) return items[i]; r-=weights[i]; } return items[items.length-1]; }
+
+    // ------------------- Simple auth (frontend) -------------------
+    function showSignup(){ const name=prompt('Enter your name:'); if(!name) return; const phone=prompt('Phone number (used as id):'); if(!phone) return; // In prod: POST /api/signup
+      state.user={id:phone,name: name,phone}; saveState(); render(); alert('Signed up (frontend). Please integrate with backend for secure auth.'); }
+    function showLogin(){ const phone=prompt('Phone number:'); if(!phone) return; // In prod: POST /api/login
+      // check if same as stored user
+      if(state.user && state.user.id===phone){ alert('Logged in.'); render(); } else { alert('No account found locally. You can sign up.'); showSignup(); }
+    }
+
+    // ------------------- Helpers -------------------
+    function render(){ balanceDisplay.innerText = Math.round(state.balance) + ' RWF'; walletStatus.innerText = state.user ? `Logged in as ${state.user.name}` : 'Not logged in'; document.getElementById('withdrawBtn').disabled = !state.user || state.balance < 1500; }
+    function saveState(){ localStorage.setItem(STORAGE,JSON.stringify(state)); }
+    async function simulateServerCredit(amount,reason){ // simulate delay
+      return new Promise(r=>setTimeout(r,600)); }
+
+    // init
+    render(); renderSection();
+  </script>
+</body>
+</html>
